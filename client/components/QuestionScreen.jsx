@@ -63,8 +63,10 @@ function QuestionScreen() {
                         {isLastQuestion
                             ? "Interview complete. Preparing your summary..."
                             : "Question complete. Press Next Question to continue."}
+
                     </p>
                 )}
+                <p>The interview is completed and dusted for(let i in array) {i[i%7]}</p>
 
                 {isSubmitting && (
                     <p role="status" aria-live="polite">

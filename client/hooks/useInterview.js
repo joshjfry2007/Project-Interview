@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import questions from "@/data/question";
 import { isValidInterviewFeedback } from "@/data/interviewContract";
-import { submitAnswer } from "@/lib/interviewApi";
+import { createSession, submitAnswer } from "@/lib/interviewApi";
 
 export function useInterview() {
-    // All interview-related state
+    // Session state
+    const [sessionId, setSessionId] = useState(null);
+    const [isInitializing, setIsInitializing] = useState(true);
+
+    // Interview-related state
     const [questionIndex, setQuestionIndex] = useState(0);
     const [answer, setAnswer] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,24 +23,60 @@ export function useInterview() {
     const isLastQuestion = questionIndex === questions.length - 1;
     const interviewFinished = isLastQuestion && questionFinished;
 
-    // Submit the current answer
+    // Create session on mount
+    useEffect(() => {
+        let mounted = true;
+
+        async function initSession() {
+            try {
+                setIsInitializing(true);
+                const session = await createSession();
+                if (mounted) {
+                    setSessionId(session.id);
+                }
+            } catch (err) {
+                if (mounted) {
+                    setError("Failed to connect to the server. Make sure the server is running.");
+                }
+            } finally {
+                if (mounted) {
+                    setIsInitializing(false);
+                }
+            }
+        }
+
+        initSession();
+
+        return () => {
+            mounted = false;
+        };
+    }, []);
+
+    // Submit the current answer to the server
     const handleSubmit = async () => {
-        if (answer.trim().length === 0 || isSubmitting || questionFinished)
+        if (answer.trim().length === 0 || isSubmitting || questionFinished) return;
+
+        if (!sessionId) {
+            setError("No active session found. Please refresh or restart.");
             return;
+        }
 
         setIsSubmitting(true);
         setError(null);
 
         try {
+            const currentQuestion = questions[questionIndex];
+
+            // Call the Express API: POST /api/sessions/:id/answers
             const feedback = await submitAnswer(
-                { ...questions[questionIndex], text: currentPrompt },
-                answer,
+                sessionId,
+                currentQuestion.id,
+                currentPrompt,
+                answer
             );
 
             if (!isValidInterviewFeedback(feedback)) {
-                throw new Error(
-                    "The evaluator returned feedback in an unexpected format. Please try again.",
-                );
+                throw new Error("The evaluator returned feedback in an unexpected format.");
             }
 
             setHistory((prev) => [
@@ -45,7 +85,7 @@ export function useInterview() {
                     id: crypto.randomUUID(),
                     question: currentPrompt,
                     answer,
-                    category: questions[questionIndex].category,
+                    category: currentQuestion.category,
                     feedback,
                 },
             ]);
@@ -59,9 +99,7 @@ export function useInterview() {
 
             setAnswer("");
         } catch (err) {
-            setError(
-                err.message || "Unable to score your answer. Please try again.",
-            );
+            setError(err.message || "Unable to score your answer. Please try again.");
         } finally {
             setIsSubmitting(false);
         }
@@ -81,20 +119,29 @@ export function useInterview() {
         setError(null);
     };
 
-    // Reset everything and begin a new interview
-    const startNewSession = () => {
-        setQuestionIndex(0);
-        setAnswer("");
-        setIsSubmitting(false);
-        setError(null);
-        setHistory([]);
-        setCurrentPrompt(questions[0].text);
-        setFollowUpsUsed(0);
-        setQuestionFinished(false);
+    // Reset everything and create a fresh session on the server
+    const startNewSession = async () => {
+        try {
+            setIsSubmitting(true);
+            const session = await createSession();
+            setSessionId(session.id);
+            setQuestionIndex(0);
+            setAnswer("");
+            setError(null);
+            setHistory([]);
+            setCurrentPrompt(questions[0].text);
+            setFollowUpsUsed(0);
+            setQuestionFinished(false);
+        } catch (err) {
+            setError("Failed to start a new session on the server.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    // Expose the state and functions to components
     return {
+        sessionId,
+        isInitializing,
         questions,
         questionIndex,
         answer,

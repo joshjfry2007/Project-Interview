@@ -2,7 +2,10 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 
-import { notFound } from "./middleWare/notFound.js/index.js";
+import questionRouter from "./router/questions.routes.js";
+import sessionRouter from "./router/sessions.routes.js";
+
+import { notFound } from "./middleWare/notFound.js";
 import { errorHandler } from "./middleWare/errorHandler.js";
 
 dotenv.config();
@@ -21,6 +24,9 @@ app.get("/api/health", (req,res) => {
         message: "Interview API is running",
     });
 });
+
+app.use("/api/questions",questionRouter);
+app.use("/api/sessions", sessionRouter);
 
 app.use(notFound);
 app.use(errorHandler);
