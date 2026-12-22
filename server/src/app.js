@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 
 import questionRouter from "./router/questions.routes.js";
 import sessionRouter from "./router/sessions.routes.js";
+import authRouter from "./router/auth.routes.js";
 
 import { notFound } from "./middleWare/notFound.js";
 import { errorHandler } from "./middleWare/errorHandler.js";
@@ -27,6 +28,7 @@ app.get("/api/health", (req,res) => {
 
 app.use("/api/questions",questionRouter);
 app.use("/api/sessions", sessionRouter);
+app.use("/api/auth", authRouter);
 
 app.use(notFound);
 app.use(errorHandler);

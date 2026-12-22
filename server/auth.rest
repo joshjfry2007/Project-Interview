@@ -1,0 +1,19 @@
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+    "name": "ebonjaline",
+    "email": "lala@gmail.com",
+    "password": "abc123!@#"
+}
+
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "lala@gmail.com",
+    "password": "hhhhh12345hhhhh"
+}
+
+# GET http://localhost:5000/api/auth/myinfo
+# Authorization: Bearer "4682db4d480c27e0600f2b71cabbb04bc37086612e8c285a4780203f0463b563c750856a8b309c2f20a9e0de8e51fb3d6a196bc26ec0f4077f2ebaf8accd7a19"

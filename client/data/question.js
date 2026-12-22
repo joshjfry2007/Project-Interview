@@ -1,4 +1,9 @@
 import { INTERVIEW_CATEGORIES } from "@/data/interviewContract";
+// import { PrismaClient } from "@prisma/client";
+
+// const prisma = new PrismaClient();
+
+// export default prisma;
 
 const questions = [
     {

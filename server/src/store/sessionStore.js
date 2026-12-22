@@ -5,11 +5,11 @@ export const sessions = new Map();
 export function createSession() {
     const session = {
         id: randomUUID(),
-        createdAt : new Date.now().toISOString(),
+        createdAt: new Date().toISOString(),
         answers : [],
     };
 
     sessions.set(session.id, session);
 
-    return sessions;
+    return session;
 }
